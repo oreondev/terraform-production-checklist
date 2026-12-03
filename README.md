@@ -9,11 +9,33 @@ It reads files only. It does not run Terraform, does not need cloud credentials 
 
 ## Install
 
+Ready-made programs for Linux, macOS and Windows (Intel/AMD and ARM) are on the [releases page](https://github.com/oreondev/terraform-production-checklist/releases/latest). They have no dependencies.
+
+Linux and macOS:
+
+```sh
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+curl -fsSL -o tfchecklist "https://github.com/oreondev/terraform-production-checklist/releases/latest/download/tfchecklist_${os}_${arch}"
+chmod +x tfchecklist && sudo mv tfchecklist /usr/local/bin/
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest -OutFile tfchecklist.exe https://github.com/oreondev/terraform-production-checklist/releases/latest/download/tfchecklist_windows_amd64.exe
+.\tfchecklist.exe -version
+```
+
+Each release has a `checksums.txt` with the SHA-256 of every file.
+
+With Go 1.25 or later:
+
 ```sh
 go install github.com/oreondev/terraform-production-checklist/cmd/tfchecklist@latest
 ```
 
-Needs Go 1.25 or later. Works with Terraform and OpenTofu code.
+Works with Terraform and OpenTofu code.
 
 ## Use
 
@@ -60,13 +82,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oreondev/terraform-production-checklist@v0.1.0
+      - uses: oreondev/terraform-production-checklist@v0.1.1
         with:
           fail-on: fail      # fail, warn or never
           skip: ""           # for example 5.3,7.3
 ```
 
-The report is written to the job summary and the job log.
+The report is written to the job summary and the job log. The action downloads the release build for the runner (Linux, macOS or Windows, x64 or ARM64) and checks its SHA-256; if no build is available it compiles from source.
 
 ## What it looks at
 
