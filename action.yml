@@ -1,0 +1,38 @@
+name: Terraform production checklist
+description: Reads a Terraform repository and reports which lines of the production checklist it meets
+branding:
+  icon: check-square
+  color: purple
+inputs:
+  path:
+    description: Directory to read
+    default: "."
+  fail-on:
+    description: "Fail the job on: fail, warn or never"
+    default: fail
+  skip:
+    description: Comma-separated check numbers to leave out, for example 5.3,7.3
+    default: ""
+  max-findings:
+    description: Findings to list per check (0 lists all)
+    default: "5"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version: stable
+        cache: false
+    - name: Build tfchecklist
+      shell: bash
+      run: cd "${{ github.action_path }}" && go build -o "$RUNNER_TEMP/tfchecklist" ./cmd/tfchecklist
+    - name: Run the checklist
+      shell: bash
+      env:
+        TFC_PATH: ${{ inputs.path }}
+        TFC_FAIL_ON: ${{ inputs.fail-on }}
+        TFC_SKIP: ${{ inputs.skip }}
+        TFC_MAX: ${{ inputs.max-findings }}
+      run: |
+        "$RUNNER_TEMP/tfchecklist" -format markdown -fail-on never -skip "$TFC_SKIP" -max-findings "$TFC_MAX" "$TFC_PATH" >> "$GITHUB_STEP_SUMMARY"
+        "$RUNNER_TEMP/tfchecklist" -fail-on "$TFC_FAIL_ON" -skip "$TFC_SKIP" -max-findings "$TFC_MAX" "$TFC_PATH"

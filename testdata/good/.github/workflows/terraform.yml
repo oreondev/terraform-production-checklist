@@ -1,0 +1,36 @@
+name: terraform
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * *"
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::111111111111:role/terraform-plan
+          aws-region: eu-west-2
+      - run: terraform fmt -check -recursive
+      - run: terraform -chdir=live/prod init -input=false
+      - run: terraform -chdir=live/prod validate
+      - run: tflint --recursive
+      - run: trivy config .
+      - run: conftest test live/prod --policy policy
+      - run: infracost breakdown --path live/prod
+      - run: terraform -chdir=live/prod plan -input=false -detailed-exitcode
+  apply:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: terraform -chdir=live/prod apply -input=false -auto-approve
