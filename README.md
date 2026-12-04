@@ -127,4 +127,4 @@ go run ./cmd/tfchecklist testdata/bad
 
 ## Licence
 
-Code: MIT. Checklist text: CC BY 4.0. Maintained by [Oreon IT](https://www.oreonit.com/), who offer [Terraform consulting](https://www.oreonit.com/iac-implementation-services-with-terraform-ansible-cdk-cloudformation/).
+Code: MIT. Checklist text: CC BY 4.0. Maintained by [Oreon IT](https://www.oreonit.com/), who offer [Terraform consulting](https://www.oreonit.com/iac-implementation-services-with-terraform-ansible-cdk-cloudformation/). Overview, install and FAQ: [oreonit.com/terraform-production-checklist](https://www.oreonit.com/terraform-production-checklist/).
