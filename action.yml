@@ -56,7 +56,7 @@ runs:
           echo "ok=false" >> "$GITHUB_OUTPUT"
         fi
     - if: steps.download.outputs.ok != 'true'
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@v7
       with:
         go-version: stable
         cache: false
