@@ -1,5 +1,7 @@
 # Terraform production checklist
 
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-terraform--production--checklist-blue?logo=github)](https://github.com/marketplace/actions/terraform-production-checklist)
+
 A 36-line checklist for Terraform in production, and `tfchecklist`, a small command-line tool that reads a repository and answers the lines that can be answered from files.
 
 - [CHECKLIST.md](CHECKLIST.md) is the checklist itself: structure, state, versions, code quality, change process, drift, security and recovery.
