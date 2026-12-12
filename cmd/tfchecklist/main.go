@@ -65,7 +65,7 @@ func run(args []string) int {
 		return 2
 	}
 	if len(r.Dirs) == 0 {
-		fmt.Fprintln(os.Stderr, "tfchecklist: no .tf files found under", path)
+		fmt.Fprintln(os.Stderr, "tfchecklist: no .tf or .tofu files found under", path)
 		return 2
 	}
 	skipSet := map[string]bool{}

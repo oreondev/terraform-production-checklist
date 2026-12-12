@@ -17,7 +17,7 @@ inputs:
     description: Findings to list per check (0 lists all)
     default: "5"
   version:
-    description: Release of tfchecklist to run, for example v0.1.1. Default is the release that matches the action's tag, or the latest one.
+    description: Release of tfchecklist to run, for example v0.2.0. Default is the release that matches the action's tag, or the latest one.
     default: ""
 runs:
   using: composite

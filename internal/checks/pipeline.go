@@ -482,7 +482,7 @@ func securityChecks() []Check {
 					continue
 				}
 				isVars := strings.HasSuffix(low, ".tfvars") || strings.HasSuffix(low, ".tfvars.json")
-				if !isVars && !strings.HasSuffix(low, ".tf") {
+				if !isVars && !repo.IsConfigFile(low) {
 					continue
 				}
 				text, ok := repo.ReadText(r, p)

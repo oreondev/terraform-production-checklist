@@ -5,7 +5,7 @@
 A 36-line checklist for Terraform in production, and `tfchecklist`, a small command-line tool that reads a repository and answers the lines that can be answered from files.
 
 - [CHECKLIST.md](CHECKLIST.md) is the checklist itself: structure, state, versions, code quality, change process, drift, security and recovery.
-- `tfchecklist` checks 23 of the 36 lines from the `.tf` files, the pipeline definitions and the list of committed files. The other 13 are about how people work ("has a restore been tried?"), so it prints them as questions.
+- `tfchecklist` checks 23 of the 36 lines from the `.tf` and `.tofu` files, the pipeline definitions and the list of committed files. The other 13 are about how people work ("has a restore been tried?"), so it prints them as questions.
 
 It reads files only. It does not run Terraform, does not need cloud credentials and makes no network calls.
 
@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oreondev/terraform-production-checklist@v0.1.1
+      - uses: oreondev/terraform-production-checklist@v0.2.0
         with:
           fail-on: fail      # fail, warn or never
           skip: ""           # for example 5.3,7.3
@@ -111,7 +111,8 @@ Pipelines it reads: GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipeli
 
 - It reads what is committed. A setting passed at `terraform init` time, a branch protection rule, an HCP Terraform workspace setting or a policy attached in the cloud is not visible, and the tool says so and asks.
 - Steps inside reusable workflows that live in another repository are not visible. Those checks are reported as `WARN`.
-- Terragrunt `.hcl` files and `.tf.json` files are not parsed.
+- OpenTofu `.tofu` files are read. When `foo.tofu` and `foo.tf` sit in the same directory, only `foo.tofu` is read, as OpenTofu does.
+- Terragrunt `.hcl` files, `.tf.json` and `.tofu.json` files are not parsed.
 - It does not look for insecure resources (open security groups, public buckets). Run checkov, trivy or a similar scanner for that; check 4.2 only confirms that one runs.
 - The checks for secrets, tags and environment switches are pattern matches. They can miss things and they can be wrong. Secret values are never printed.
 - A directory counts as a root module when it has a backend, a `cloud` block or a `provider` block. Directories under `examples`, `test`, `tests`, `testdata` and `fixtures` are skipped.

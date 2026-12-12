@@ -1,4 +1,4 @@
-// Package repo reads a Terraform repository from disk: the .tf files, the
+// Package repo reads a Terraform or OpenTofu repository from disk: the .tf and .tofu files, the
 // pipeline definitions and the list of files tracked by Git. It never runs
 // Terraform and never talks to a cloud API.
 package repo
@@ -160,11 +160,21 @@ func Load(path string) (*Repo, error) {
 	r := &Repo{Path: abs}
 	r.AllFiles, r.GitTracked = listFiles(abs)
 
+	// OpenTofu reads .tofu files as well as .tf files. When both foo.tf and
+	// foo.tofu sit in the same directory, OpenTofu uses foo.tofu and ignores
+	// foo.tf, so the .tf file is skipped here too.
+	present := map[string]bool{}
+	for _, rel := range r.AllFiles {
+		present[rel] = true
+	}
 	byDir := map[string]*Dir{}
 	for _, rel := range r.AllFiles {
 		base := filepath.Base(rel)
 		switch {
-		case strings.HasSuffix(base, ".tf"):
+		case IsConfigFile(base):
+			if strings.HasSuffix(base, ".tf") && present[strings.TrimSuffix(rel, ".tf")+".tofu"] {
+				continue
+			}
 			src, err := os.ReadFile(filepath.Join(abs, rel))
 			if err != nil {
 				continue
@@ -207,6 +217,12 @@ func Load(path string) (*Repo, error) {
 	sort.Slice(r.Dirs, func(i, j int) bool { return r.Dirs[i].Path < r.Dirs[j].Path })
 	classify(r)
 	return r, nil
+}
+
+// IsConfigFile reports whether a file name is Terraform or OpenTofu
+// configuration in native syntax (.tf or .tofu). JSON variants are not parsed.
+func IsConfigFile(name string) bool {
+	return strings.HasSuffix(name, ".tf") || strings.HasSuffix(name, ".tofu")
 }
 
 func readText(abs, rel string) (string, bool) {
