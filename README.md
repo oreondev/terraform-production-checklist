@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oreondev/terraform-production-checklist@v0.2.0
+      - uses: oreondev/terraform-production-checklist@v0.2.1
         with:
           fail-on: fail      # fail, warn or never
           skip: ""           # for example 5.3,7.3
