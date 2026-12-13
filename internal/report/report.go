@@ -126,6 +126,7 @@ func Markdown(w io.Writer, h Header, out []checks.Outcome, max int) {
 		}
 		fmt.Fprintf(w, "| %s | %s %s | %s |\n", o.Status, o.ID, esc(o.Title), detail)
 	}
+	fmt.Fprint(w, "\n<sub>Checked with [tfchecklist](https://www.oreonit.com/terraform-production-checklist/), an open-source checker by Oreon IT.</sub>\n")
 }
 
 func esc(s string) string {
